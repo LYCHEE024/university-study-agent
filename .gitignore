@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+*.egg-info/
+
+# Node
+node_modules/
+.next/
+.npm
+
+# IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+*.log.*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Data (large files)
+backend/data/uploads/*.pdf
+backend/data/uploads/*.ppt
+backend/data/uploads/*.pptx
+backend/data/comprehensive_learning/*.json
+backend/data/comprehensive_learning/*.md
+
+# Models (large files)
+backend/models/
+
+# Archives
+frontend_archive_*/
+frontend_broken_backup/
+
+# Database
+*.db
+*.sqlite
+
+# Temp
+*.tmp
+*.temp
+
+# Vector DB & generated data
+backend/vector-db/
+backend/data/xiaohongshu_posts/
+backend/data/comprehensive_learning/*.png
+backend/data/comprehensive_learning/*_coverage.json
+backend/data/comprehensive_learning/*_quality_report.json
+
+# XHS credentials
+backend/xiaohongshu-skills/
