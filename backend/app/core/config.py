@@ -50,9 +50,9 @@ class Settings(BaseSettings):
     ALLOWED_EXTENSIONS: List[str] = [".ppt", ".pptx"]
 
     # LLM Settings
-    DEEPSEEK_API_KEY: str = "sk-7039d9d10986457194c8f760ba70a8d6"
+    DEEPSEEK_API_KEY: str = ""
     DEEPSEEK_API_BASE: str = "https://api.deepseek.com"
-    DEEPSEEK_MODEL: str = "deepseek-chat"
+    DEEPSEEK_MODEL: str = "deepseek-v4-pro"
     DEEPSEEK_MAX_TOKENS: int = 8000
     DEEPSEEK_TEMPERATURE: float = 0.7
 

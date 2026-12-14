@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>小红书帖子库</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;background:#fff5f5;color:#333}
+/* Header */
+.hd{background:linear-gradient(135deg,#ff2442,#ff6b81);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hd h1{font-size:18px;font-weight:700;flex:1}
+.cnt{background:rgba(255,255,255,.25);padding:3px 10px;border-radius:12px;font-size:13px}
+.hbtn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:13px}
+.hbtn:hover{background:rgba(255,255,255,.35)}
+/* Tabs */
+.tabs{display:flex;background:#fff;border-bottom:2px solid #ffe0e4}
+.tab{padding:12px 22px;cursor:pointer;font-size:14px;color:#999;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tab.on{color:#ff2442;border-bottom-color:#ff2442}
+.pane{display:none;padding:16px}
+.pane.on{display:block}
+/* Grid */
+.search input{width:100%;padding:9px 14px;border:1px solid #ffc0c8;border-radius:20px;font-size:14px;outline:none;margin-bottom:14px}
+.search input:focus{border-color:#ff2442}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.thumb{width:100%;aspect-ratio:3/4;background:#f5f5f5;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:26px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.cbody{padding:10px}
+.ctitle{font-size:13px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px}
+.cstats{display:flex;gap:8px;font-size:12px;color:#999}
+.cauth{font-size:11px;color:#bbb;margin-top:3px}
+.empty{text-align:center;padding:60px;color:#ccc;font-size:15px}
+/* Form */
+.box{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.box h3{font-size:14px;font-weight:600;color:#ff2442;margin-bottom:10px}
+.row{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.row label{font-size:13px;color:#666;font-weight:500}
+.row input,.row textarea,.row select{padding:9px 12px;border:1px solid #eee;border-radius:8px;font-size:13px;font-family:inherit;outline:none;resize:vertical}
+.row input:focus,.row textarea:focus{border-color:#ff2442}
+.rbtn{background:#ff2442;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-size:14px;cursor:pointer;width:100%;font-weight:600;margin-bottom:8px}
+.rbtn:hover{opacity:.85}
+.rbtn:disabled{opacity:.5;cursor:not-allowed}
+.rbtn.soft{background:#ff6b81}
+.out{background:#fff9f9;border:1px solid #ffc0c8;border-radius:8px;padding:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;min-height:80px;max-height:420px;overflow-y:auto;margin-top:10px}
+.cpybtn{background:transparent;border:1px solid #ff2442;color:#ff2442;padding:6px 16px;border-radius:16px;cursor:pointer;font-size:12px;margin-top:8px}
+.cpybtn:hover{background:#ff2442;color:#fff}
+.st{padding:8px 14px;border-radius:8px;font-size:13px;margin-top:8px;display:none}
+.st.ok{background:#f0fff4;color:#27ae60}
+.st.err{background:#fff0f0;color:#e74c3c}
+.st.loading{background:#f0f4ff;color:#3498db}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp{display:inline-block;width:13px;height:13px;border:2px solid #ccc;border-top-color:#ff2442;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+/* Modal */
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+.backdrop.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:580px;width:90vw;max-height:85vh;overflow-y:auto;padding:20px}
+.mclose{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:#999}
+.mtitle{font-size:16px;font-weight:700;margin-bottom:10px}
+.mimgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mimgs img{height:110px;border-radius:8px;object-fit:cover}
+.mstats{display:flex;gap:14px;font-size:13px;color:#999;margin:10px 0;padding:10px 0;border-top:1px solid #f0f0f0}
+.mcontent{font-size:13px;line-height:1.7;color:#555;white-space:pre-wrap}
+.mtags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#fff0f2;color:#ff2442;padding:3px 10px;border-radius:12px;font-size:12px}
+.mdel{background:#ff4757;color:#fff;border:none;padding:7px 16px;border-radius:14px;cursor:pointer;font-size:13px;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <h1>📕 小红书帖子库</h1>
+  <span class="cnt" id="cnt">0 篇</span>
+  <button class="hbtn" id="btnExport">导出本地</button>
+  <button class="hbtn" id="btnReset">重置图片</button>
+  <button class="hbtn" id="btnClear">清空</button>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-p="posts">帖子库</div>
+  <div class="tab" data-p="gen">✨ 生成仿写</div>
+  <div class="tab" data-p="analyze">📊 爆款分析</div>
+</div>
+
+<!-- ── Posts ── -->
+<div id="posts" class="pane on">
+  <div class="search"><input id="q" placeholder="搜索标题、内容、标签…"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="nopost" style="display:none">还没有帖子，去小红书点击插件图标开始采集！</div>
+</div>
+
+<!-- ── Generate ── -->
+<div id="gen" class="pane">
+  <div class="box">
+    <h3>🔑 DeepSeek API Key</h3>
+    <div class="row"><input type="password" id="gkey" placeholder="sk-…"></div>
+  </div>
+  <div class="box">
+    <h3>✍️ 生成参数</h3>
+    <div class="row"><label>产品 / 主题</label><input id="gtopic" placeholder="例：Magic Study — 留学生备考AI工具"></div>
+    <div class="row"><label>目标受众</label><input id="gaudit" placeholder="例：海外华人留学生，期末备考"></div>
+    <div class="row"><label>风格</label>
+      <select id="gstyle">
+        <option>爆款标题+干货</option><option>情感共鸣</option>
+        <option>步骤教程</option><option>吐槽幽默</option><option>自我提升</option>
+      </select>
+    </div>
+    <div class="row"><label>数量</label>
+      <select id="gcnt"><option value="1">1 篇</option><option value="3" selected>3 篇</option><option value="5">5 篇</option></select>
+    </div>
+    <button class="rbtn" id="btnGen">✨ 生成</button>
+    <div class="st" id="gst"></div>
+  </div>
+  <div class="box" id="gout" style="display:none">
+    <h3>📝 生成结果</h3>
+    <div class="out" id="gres"></div>
+    <button class="cpybtn" id="gcpy">复制全文</button>
+  </div>
+</div>
+
+<!-- ── Analyze ── -->
+<div id="analyze" class="pane">
+  <div class="box">
+    <h3>🔑 DeepSeek API Key</h3>
+    <div class="row"><input type="password" id="akey" placeholder="sk-…"></div>
+  </div>
+  <div class="box">
+    <h3>🔍 问帖子库</h3>
+    <div class="row"><textarea id="aq" rows="3" placeholder="例：哪类标题点击率最高？什么内容结构最容易引起共鸣？"></textarea></div>
+    <button class="rbtn" id="btnAna">🔍 分析</button>
+    <button class="rbtn soft" id="btnRep">📋 完整爆款报告</button>
+    <div class="st" id="ast"></div>
+  </div>
+  <div class="box" id="aout" style="display:none">
+    <h3>💡 分析结果</h3>
+    <div class="out" id="ares"></div>
+    <button class="cpybtn" id="acpy">复制结果</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="backdrop" id="bd">
+  <div class="modal"><button class="mclose" id="mc">✕</button><div id="mb"></div></div>
+</div>
+
+<script>
+'use strict';
+// ── helpers ──────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const get = () => new Promise(r => chrome.storage.local.get(['posts'], d => r(d.posts || [])));
+const set = posts => new Promise(r => chrome.storage.local.set({ posts }, r));
+const lk  = k => localStorage.getItem('xhs_' + k) || '';
+const sk  = (k,v) => v && localStorage.setItem('xhs_' + k, v);
+
+function score(p){ return (p.likes||0) + (p.collects||0)*3 + (p.comments||0)*2; }
+
+function st(el, msg, type='loading'){
+  el.style.display='block'; el.className='st '+type;
+  el.innerHTML = type==='loading' ? `<span class="sp"></span> ${msg}` : msg;
+}
+function hst(el){ el.style.display='none'; }
+
+// ── DeepSeek ─────────────────────────────────────────────────────────────────
+async function ds(key, prompt, max=2500){
+  const r = await fetch('https://api.deepseek.com/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model:'deepseek-chat',max_tokens:max,messages:[{role:'user',content:prompt}]})
+  });
+  if(!r.ok){ const e=await r.text().catch(()=>r.status); throw new Error('API '+r.status+': '+e); }
+  const d=await r.json();
+  if(d.error) throw new Error(d.error.message||JSON.stringify(d.error));
+  return d.choices[0].message.content;
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.pane').forEach(x=>{x.classList.remove('on');x.style.display='none';});
+    t.classList.add('on');
+    const p=$(t.dataset.p);
+    p.classList.add('on'); p.style.display='block';
+  });
+});
+$('posts').style.display='block';
+
+// ── Render ────────────────────────────────────────────────────────────────────
+let ALL=[];
+function render(posts){
+  $('cnt').textContent=ALL.length+' 篇';
+  const g=$('grid'), e=$('nopost');
+  if(!posts.length){
+    g.innerHTML='';
+    e.style.display=ALL.length?'none':'block';
+    if(ALL.length) g.innerHTML='<div class="empty">没有匹配结果</div>';
+    return;
+  }
+  e.style.display='none';
+  g.innerHTML=posts.map(p=>{
+    let img='<div class="thumb">📷</div>';
+    const d=p.imageData?.find(Boolean);
+    if(d) img=`<div class="thumb"><img src="${d}" loading="lazy"></div>`;
+    else if(p.images?.length) img=`<div class="thumb"><img src="${p.images[0]}" loading="lazy" onerror="this.parentElement.innerHTML='📷'"></div>`;
+    return`<div class="card" data-id="${p.id}">${img}
+      <div class="cbody">
+        <div class="ctitle">${p.title||'（无标题）'}</div>
+        <div class="cstats"><span>❤️${p.likes||0}</span><span>⭐${p.collects||0}</span><span>💬${p.comments||0}</span></div>
+        <div class="cauth">${p.author||''}</div>
+      </div></div>`;
+  }).join('');
+  g.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>modal(c.dataset.id)));
+}
+async function load(){ ALL=await get(); render(ALL); }
+
+// ── Search ────────────────────────────────────────────────────────────────────
+$('q').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  render(q?ALL.filter(p=>(p.title+p.content+(p.tags||[]).join(' ')).toLowerCase().includes(q)):ALL);
+});
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+function modal(id){
+  const p=ALL.find(x=>x.id===id); if(!p) return;
+  const imgs=(p.imageData?.filter(Boolean)||[]).map(d=>`<img src="${d}">`).join('')
+    || (p.images||[]).map(u=>`<img src="${u}" onerror="this.style.display='none'">`).join('');
+  $('mb').innerHTML=`<div class="mtitle">${p.title||'（无标题）'}</div>
+    <div class="mimgs">${imgs}</div>
+    <div class="mstats"><span>❤️${p.likes||0}</span><span>⭐${p.collects||0}</span><span>💬${p.comments||0}</span><span>👤${p.author||'?'}</span></div>
+    <div class="mcontent">${p.content||'（无正文）'}</div>
+    <div class="mtags">${(p.tags||[]).map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+    <br><a href="${p.url}" target="_blank" style="font-size:12px;color:#ff2442">原帖链接 ↗</a><br>
+    <button class="mdel" data-id="${p.id}">🗑️ 删除</button>`;
+  $('mb').querySelector('.mdel').addEventListener('click',async()=>{
+    ALL=ALL.filter(x=>x.id!==id); await set(ALL);
+    $('bd').classList.remove('open'); render(ALL);
+  });
+  $('bd').classList.add('open');
+}
+$('mc').addEventListener('click',()=>$('bd').classList.remove('open'));
+$('bd').addEventListener('click',e=>{ if(e.target===$('bd')) $('bd').classList.remove('open'); });
+
+// ── Header buttons ────────────────────────────────────────────────────────────
+$('btnExport').addEventListener('click',()=>chrome.runtime.sendMessage({action:'exportToLocal'},r=>
+  alert(r?.ok?`✅ 已导出 ${r.total} 篇`:`❌ ${r?.error||'失败'}`)));
+
+$('btnReset').addEventListener('click',async()=>{
+  if(!confirm('清除已缓存的 base64 图片（CDN 链接保留）？')) return;
+  ALL=ALL.map(({imageData,...rest})=>rest); await set(ALL); render(ALL);
+  alert('✅ 已重置');
+});
+
+$('btnClear').addEventListener('click',async()=>{
+  if(!confirm(`清空全部 ${ALL.length} 篇？不可恢复。`)) return;
+  await set([]); ALL=[]; render([]);
+});
+
+// ── Generate ─────────────────────────────────────────────────────────────────
+$('gkey').value=lk('gk');
+$('gkey').addEventListener('input',()=>sk('gk',$('gkey').value.trim()));
+
+$('btnGen').addEventListener('click',async()=>{
+  const key=$('gkey').value.trim();
+  const topic=$('gtopic').value.trim(), aud=$('gaudit').value.trim();
+  const style=$('gstyle').value, cnt=+$('gcnt').value;
+  const sel=$('gst'), btn=$('btnGen');
+  if(!key){alert('请输入 DeepSeek API Key');return;}
+  if(!topic){alert('请填写产品/主题');return;}
+  sk('gk',key); btn.disabled=true; st(sel,'正在生成…');
+  try{
+    const top=[...ALL].sort((a,b)=>score(b)-score(a)).slice(0,6)
+      .map((p,i)=>`[${i+1}] 「${p.title}」 点赞${p.likes||0} 收藏${p.collects||0}\n标签:${(p.tags||[]).join(' ')||'无'}\n${(p.content||'').slice(0,200)}`).join('\n\n');
+    const prompt=`你是小红书爆款文案专家。\n\n参考帖子:\n${top||'（暂无）'}\n\n请以「${style}」风格，为「${topic}」创作 ${cnt} 篇小红书帖子，目标受众:${aud||'海外中国留学生'}。\n每篇含:①爆款标题 ②正文500-800字(分段+emoji) ③5-8个#话题标签\n帖子间用"---"分隔，直接输出内容。`;
+    const res=await ds(key,prompt,3000);
+    $('gres').textContent=res; $('gout').style.display='block';
+    st(sel,'✅ 生成成功','ok');
+  }catch(e){ st(sel,'❌ '+e.message,'err'); }
+  finally{ btn.disabled=false; }
+});
+$('gcpy').addEventListener('click',()=>navigator.clipboard.writeText($('gres').textContent).then(()=>alert('✅ 已复制')));
+
+// ── Analyze ───────────────────────────────────────────────────────────────────
+$('akey').value=lk('ak');
+$('akey').addEventListener('input',()=>sk('ak',$('akey').value.trim()));
+
+function retrieve(posts,q,k=8){
+  if(!q) return [...posts].sort((a,b)=>score(b)-score(a)).slice(0,k);
+  const terms=q.toLowerCase().split(/\s+/);
+  return posts.map(p=>{
+    const t=(p.title+' '+p.content+' '+(p.tags||[]).join(' ')).toLowerCase();
+    const s=terms.reduce((acc,w)=>acc+(t.match(new RegExp(w,'g'))||[]).length*(1+score(p)/1000),0);
+    return{p,s};
+  }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k).map(x=>x.p);
+}
+function fmtCtx(posts){
+  return posts.map((p,i)=>`[${i+1}] 「${p.title}」 点赞${p.likes||0} 收藏${p.collects||0} 评论${p.comments||0}\n标签:${(p.tags||[]).join(' ')||'无'}\n${(p.content||'').slice(0,300)}`).join('\n\n');
+}
+
+async function analyze(full){
+  const key=$('akey').value.trim(), q=$('aq').value.trim();
+  const sel=$('ast'), bA=$('btnAna'), bR=$('btnRep');
+  if(!key){alert('请输入 DeepSeek API Key');return;}
+  sk('ak',key); bA.disabled=bR.disabled=true;
+  const posts=await get();
+  if(!posts.length){st(sel,'❌ 帖子库为空','err');bA.disabled=bR.disabled=false;return;}
+  let prompt;
+  if(full){
+    st(sel,'生成完整报告…');
+    const top=[...posts].sort((a,b)=>score(b)-score(a)).slice(0,15);
+    prompt=`你是小红书内容分析师。分析以下${top.length}篇高互动帖子，输出完整爆款报告:\n\n${fmtCtx(top)}\n\n报告结构:1.爆款标题规律 2.内容结构特征 3.高频主题与痛点 4.互动驱动因素 5.发布策略建议 6.可复制内容公式(3套模板)。中文，附具体案例。`;
+  }else{
+    if(!q){alert('请输入分析问题');bA.disabled=bR.disabled=false;return;}
+    st(sel,'检索并分析…');
+    const rel=retrieve(posts,q,8);
+    prompt=`你是小红书内容分析师。\n用户问题:${q}\n\n相关帖子(${rel.length}/${posts.length}篇):\n${fmtCtx(rel)}\n\n请基于数据回答，给出具体可操作的见解，中文300-500字。`;
+  }
+  try{
+    const res=await ds(key,prompt,2500);
+    $('ares').textContent=res; $('aout').style.display='block';
+    st(sel,'✅ 分析完成','ok');
+  }catch(e){ st(sel,'❌ '+e.message,'err'); }
+  finally{ bA.disabled=bR.disabled=false; }
+}
+
+$('btnAna').addEventListener('click',()=>analyze(false));
+$('btnRep').addEventListener('click',()=>analyze(true));
+$('acpy').addEventListener('click',()=>navigator.clipboard.writeText($('ares').textContent).then(()=>alert('✅ 已复制')));
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+load();
+</script>
+</body>
+</html>

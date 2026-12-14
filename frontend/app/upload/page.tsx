@@ -176,7 +176,7 @@ export default function UploadPage() {
             <input
               type="file"
               id="file-upload"
-              accept=".pdf,.ppt,.pptx"
+              accept=".pdf,.ppt,.pptx,.doc,.docx"
               onChange={handleFileChange}
               disabled={uploading || success}
               style={{ display: 'none' }}

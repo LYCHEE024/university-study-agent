@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<body>
+<canvas id="c" width="128" height="128"></canvas>
+<a id="dl" download="icon.png">下载 icon.png</a>
+<script>
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ff2442';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 128, 128, 24);
+  ctx.fill();
+  // Draw a white "clipboard" shape
+  ctx.fillStyle = 'white';
+  // clipboard body
+  ctx.beginPath();
+  ctx.roundRect(28, 36, 72, 80, 8);
+  ctx.fill();
+  // clipboard clip at top
+  ctx.fillStyle = '#ff2442';
+  ctx.beginPath();
+  ctx.roundRect(44, 28, 40, 20, 6);
+  ctx.fill();
+  // lines on clipboard
+  ctx.fillStyle = '#ff2442';
+  ctx.fillRect(38, 62, 52, 7);
+  ctx.fillRect(38, 76, 52, 7);
+  ctx.fillRect(38, 90, 36, 7);
+  document.getElementById('dl').href = c.toDataURL('image/png');
+  document.getElementById('dl').click();
+</script>
+</body>
+</html>

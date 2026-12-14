@@ -52,6 +52,24 @@ def process_ppt_file(upload_id: str, file_path: str, filename: str):
         # Detect file type and use appropriate processor
         file_extension = Path(file_path).suffix.lower()
 
+        # Convert Word documents to PDF so they enter the existing PDF pipeline
+        if file_extension in ('.doc', '.docx'):
+            import subprocess, tempfile, os, shutil as _shutil
+            soffice = _shutil.which('libreoffice') or _shutil.which('soffice')
+            if not soffice:
+                raise RuntimeError("LibreOffice (soffice) not found; cannot convert Word document")
+            tmp_dir = tempfile.mkdtemp()
+            subprocess.run(
+                [soffice, '--headless', '--convert-to', 'pdf', '--outdir', tmp_dir, file_path],
+                check=True, capture_output=True, timeout=180
+            )
+            converted = os.path.join(tmp_dir, Path(file_path).stem + '.pdf')
+            if not os.path.exists(converted):
+                raise RuntimeError(f"LibreOffice produced no PDF for {file_path}")
+            logger.info(f"Converted Word document to PDF: {converted}")
+            file_path = converted
+            file_extension = '.pdf'
+
         if file_extension == '.pdf':
             logger.info(f"Processing PDF: {filename}")
             processor = PDFProcessor(ocr_service=ocr_service)
@@ -129,16 +147,16 @@ async def upload_ppt(
     """
     Upload a PowerPoint or PDF file for processing
 
-    - Accepts .ppt, .pptx, .pdf files
+    - Accepts .ppt, .pptx, .pdf, .doc, .docx files
     - Processes slides/pages with OCR for image text extraction
     - Returns upload_id for tracking
     - Associates upload with user if authenticated
     """
     # Validate file extension
-    if not file.filename.endswith(('.ppt', '.pptx', '.pdf')):
+    if not file.filename.lower().endswith(('.ppt', '.pptx', '.pdf', '.doc', '.docx')):
         raise HTTPException(
             status_code=400,
-            detail="Invalid file type. Only .ppt, .pptx, and .pdf files are supported."
+            detail="Invalid file type. Supported: .ppt, .pptx, .pdf, .doc, .docx."
         )
     
     # Generate unique upload ID

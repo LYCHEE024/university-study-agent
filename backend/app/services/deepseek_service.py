@@ -73,7 +73,8 @@ class DeepSeekService:
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
-            "stream": stream
+            "stream": stream,
+            "reasoning_effort": "none",
         }
 
         try:
@@ -181,7 +182,8 @@ class DeepSeekService:
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
-            "stream": False
+            "stream": False,
+            "reasoning_effort": "none",
         }
 
         # Retry configuration

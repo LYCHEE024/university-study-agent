@@ -13,7 +13,7 @@ interface AppleDropzoneProps {
 
 export function AppleDropzone({
   onDrop,
-  accept = '.pdf,.ppt,.pptx',
+  accept = '.pdf,.ppt,.pptx,.doc,.docx',
   maxSize = 100 * 1024 * 1024, // 100MB default
   disabled = false,
 }: AppleDropzoneProps) {

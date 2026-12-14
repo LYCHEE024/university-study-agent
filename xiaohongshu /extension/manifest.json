@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "小红书帖子采集器",
+  "version": "1.0",
+  "description": "一键采集小红书爆款帖子，保存到本地数据库",
+  "permissions": ["scripting", "activeTab", "storage", "unlimitedStorage"],
+  "host_permissions": ["*://*.xiaohongshu.com/*", "*://*.xhscdn.com/*", "https://api.deepseek.com/*", "http://127.0.0.1:7788/*"],
+  "action": {
+    "default_title": "采集小红书帖子",
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src https://api.deepseek.com; img-src 'self' https://*.xhscdn.com https://sns-webpic-qc.xhscdn.com https://*.xiaohongshu.com data: blob:;"
+  }
+}

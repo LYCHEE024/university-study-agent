@@ -22,17 +22,21 @@ node_modules/
 *.log
 *.log.*
 
-# Environment
-.env
-.env.local
-.env.*.local
+# Environment files (keep the example template)
+**/.env
+**/.env.*
+!**/.env.example
 
-# Data (large files)
-backend/data/uploads/*.pdf
-backend/data/uploads/*.ppt
-backend/data/uploads/*.pptx
-backend/data/comprehensive_learning/*.json
-backend/data/comprehensive_learning/*.md
+# Uploaded documents, cached documents, job records, and generated study data
+backend/data/
+backend/test_output/
+backend/*_output.json
+backend/*_results.json
+backend/*_debug.json
+backend/knowledge_graph_*.json
+backend/learning_magic_*.json
+backend/learning_magic_*.md
+backend/test_ocr_sample.png
 
 # Models (large files)
 backend/models/

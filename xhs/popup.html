@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { width: 220px; padding: 14px; font-family: -apple-system, 'PingFang SC', sans-serif;
+         background: #fff; margin: 0; }
+  h2 { font-size: 15px; color: #ff2442; margin-bottom: 12px; text-align: center; }
+  button {
+    display: block; width: 100%; padding: 10px;
+    border: none; border-radius: 10px; font-size: 14px;
+    cursor: pointer; margin-bottom: 8px; font-family: inherit; font-weight: 600;
+  }
+  #btnCollect { background: #ff2442; color: #fff; }
+  #btnCollect:hover { background: #e0102e; }
+  #btnDB { background: #fff0f2; color: #ff2442; border: 1px solid #ffc0c8; }
+  #btnDB:hover { background: #ffe0e5; }
+  #msg { font-size: 12px; color: #999; text-align: center; margin-top: 4px; min-height: 18px; }
+</style>
+</head>
+<body>
+<h2>📕 小红书采集器</h2>
+<button id="btnCollect">📷 采集此页面</button>
+<button id="btnDB">📊 打开帖子库 / 仿写</button>
+<div id="msg"></div>
+<script>
+  document.getElementById('btnCollect').addEventListener('click', () => {
+    document.getElementById('msg').textContent = '采集中…';
+    chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
+      chrome.scripting.executeScript(
+        { target: { tabId: tabs[0].id }, files: ['content.js'] },
+        () => window.close()
+      );
+    });
+  });
+
+  document.getElementById('btnDB').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('database.html') });
+    window.close();
+  });
+</script>
+</body>
+</html>

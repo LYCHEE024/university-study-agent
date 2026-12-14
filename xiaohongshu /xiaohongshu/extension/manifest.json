@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "小红书帖子采集器",
+  "version": "1.0",
+  "description": "一键采集小红书爆款帖子文案和图片",
+  "permissions": ["scripting", "activeTab", "downloads", "storage"],
+  "host_permissions": ["*://*.xiaohongshu.com/*", "*://*.xhscdn.com/*", "*://*.sns-webpic-qc.xhscdn.com/*"],
+  "action": {
+    "default_title": "采集小红书帖子",
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
